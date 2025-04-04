@@ -1,7 +1,7 @@
-# 🧠 Layoffs Data Analysis Using SQL (MySQL Workbench)
+# Layoffs Data Analysis Using SQL (MySQL Workbench)
 
 
-# 📌 Introduction
+#  Introduction
 
 This project involves exploratory data analysis (EDA) on a dataset containing information about tech layoffs across various companies, industries, and countries. The data was sourced from a Kaggle dataset and the entire analysis was conducted using MySQL Workbench.
 The goal of this project was to clean the data, perform SQL-based analysis, and extract meaningful insights regarding layoff trends, affected industries, companies, and timeframes.
@@ -17,7 +17,7 @@ Columns include: company, industry, location, date, total_laid_off, percentage_l
 
 ## 🧹 Data Cleaning Tasks
 1. Created a Staging Table
-To avoid modifying the raw data:
+-> To avoid modifying the raw data:
 ```sql
 CREATE TABLE layoffs_staging LIKE layoffs;
 ```
@@ -26,7 +26,7 @@ INSERT INTO layoffs_staging
 SELECT * FROM layoffs;
 ```
 2. Removed Duplicates
-Used ROW_NUMBER() to identify duplicate rows:
+-> Used ROW_NUMBER() to identify duplicate rows:
 ```sql
 SELECT *, 
   ROW_NUMBER() OVER (
@@ -34,7 +34,7 @@ SELECT *,
   ) AS row_num
 FROM layoffs_staging;
 ```
-Created a clean table with no duplicates:
+-> Created a clean table with no duplicates:
 ```sql
 CREATE TABLE layoffs_staging2 AS
 SELECT *, 
@@ -47,25 +47,25 @@ FROM layoffs_staging;
 DELETE FROM layoffs_staging2 WHERE row_num > 1;
 ```
 3. Standardized Data
-✅ Trimmed Extra Spaces from Company Names
+ -> Trimmed Extra Spaces from Company Names
 ```sql
 UPDATE layoffs_staging2
 SET company = TRIM(company);
 ```
-✅ Fixed Inconsistent Industry Names (e.g., Crypto Blockchain → Crypto)
+ -> Fixed Inconsistent Industry Names (e.g., Crypto Blockchain → Crypto)
 ```sql
 UPDATE layoffs_staging2
 SET industry = 'Crypto'
 WHERE industry LIKE 'Crypto%';
 ```
-✅ Standardized Country Names
+ Standardized Country Names
 ```sql
 UPDATE layoffs_staging2
 SET country = 'United States'
 WHERE country LIKE 'United States%';
 ```
 4. Fixed Date Format
-Converted text dates to DATE format using STR_TO_DATE():
+-> Converted text dates to DATE format using STR_TO_DATE():
 ```sql
 UPDATE layoffs_staging2
 SET `date` = STR_TO_DATE(`date`, '%m/%d/%Y');
@@ -76,7 +76,7 @@ ALTER TABLE layoffs_staging2
 MODIFY COLUMN `date` DATE;
 ```
 5. Handled Null Values
-✅ Found and Deleted Rows Where Both Key Fields Were Null
+-> Found and Deleted Rows Where Both Key Fields Were Null
 SELECT * 
 FROM layoffs_staging2 
 WHERE total_laid_off IS NULL AND percentage_laid_off IS NULL;
@@ -85,7 +85,7 @@ DELETE
 FROM layoffs_staging2 
 WHERE total_laid_off IS NULL AND percentage_laid_off IS NULL;
 ```
-✅ Imputed Industry Data Based on Matching Entries
+ -> Imputed Industry Data Based on Matching Entries
 ```sql
 UPDATE layoffs_staging2 t1
 JOIN layoffs_staging2 t2 
@@ -94,7 +94,7 @@ SET t1.industry = t2.industry
 WHERE t1.industry IS NULL AND t2.industry IS NOT NULL;
 ```
 6. Added Custom Column: Estimated Tax Contribution
-You estimated 18% of total layoffs as a hypothetical tax impact:
+-> You estimated 18% of total layoffs as a hypothetical tax impact:
 ```sql
 ALTER TABLE layoffs_staging2
 ADD COLUMN TAX_gov INT;
@@ -104,7 +104,7 @@ UPDATE layoffs_staging2
 SET TAX_gov = 0.18 * total_laid_off;
 ```
 
-## 🔍 Exploratory Data Analysis
+##  Exploratory Data Analysis
 Key Queries & Findings:
 Top Companies by Layoffs:
 
@@ -144,7 +144,7 @@ ALTER TABLE layoffs_staging2 ADD COLUMN TAX_gov INT;
 UPDATE layoffs_staging2 SET TAX_gov = 0.18 * total_laid_off;
 ```
 
-## 📊 Visualizations
+##  Visualizations
 The following charts and visual insights were created (using Excel / Power BI / Tableau):
 
 1.Year-wise total layoffs
@@ -157,7 +157,7 @@ The following charts and visual insights were created (using Excel / Power BI / 
 
 5.Percentage layoffs vs. funds raised
 
-## ✅ Conclusion
+##  Conclusion
 Tech Industry was the most affected, especially Crypto and Consumer sectors.
 
 United States had the highest number of layoffs.
@@ -168,8 +168,8 @@ Layoffs are not strictly proportional to funds raised, suggesting market unpredi
 
 Tax estimations suggest how mass layoffs could indirectly affect the economy.
 
-📌 Tools & Tech Stack
-📦 MySQL Workbench
+> Tools & Tech Stack
+> MySQL Workbench
 
 📊 Excel / Power BI / Tableau
 
