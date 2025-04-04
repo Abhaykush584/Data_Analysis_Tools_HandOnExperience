@@ -52,36 +52,38 @@ ORDER BY 2 DESC;
 ```
 Layoffs by Year:
 
-
+```sql
 SELECT YEAR(date), SUM(total_laid_off) 
 FROM layoffs_staging2 
 GROUP BY YEAR(date) 
 ORDER BY 1 DESC;
 Max Layoffs in a Single Event:
-
-
+```
+```sql
 SELECT * 
 FROM layoffs_staging2 
 WHERE percentage_laid_off = 1 
 ORDER BY total_laid_off DESC;
+```
 Additional Metric: Estimated Tax to Government using:
 
-
+```sql
 ALTER TABLE layoffs_staging2 ADD COLUMN TAX_gov INT;
 UPDATE layoffs_staging2 SET TAX_gov = 0.18 * total_laid_off;
+```
 
-📊 Visualizations
+## 📊 Visualizations
 The following charts and visual insights were created (using Excel / Power BI / Tableau):
 
-Year-wise total layoffs
+1.Year-wise total layoffs
 
-Industry-wise layoff distribution
+2.Industry-wise layoff distribution
 
-Country-wise total layoffs
+3.Country-wise total layoffs
 
-Top 10 companies with maximum layoffs
+4.Top 10 companies with maximum layoffs
 
-Percentage layoffs vs. funds raised
+5.Percentage layoffs vs. funds raised
 
 ## ✅ Conclusion
 Tech Industry was the most affected, especially Crypto and Consumer sectors.
