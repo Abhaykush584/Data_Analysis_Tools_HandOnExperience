@@ -1,1 +1,104 @@
+# 🧠 Layoffs Data Analysis Using SQL (MySQL Workbench)
 
+
+# 📌 Introduction
+
+This project involves exploratory data analysis (EDA) on a dataset containing information about tech layoffs across various companies, industries, and countries. The data was sourced from a Kaggle dataset and the entire analysis was conducted using MySQL Workbench.
+The goal of this project was to clean the data, perform SQL-based analysis, and extract meaningful insights regarding layoff trends, affected industries, companies, and timeframes.
+
+
+## Dataset: Layoffs Dataset on Kaggle
+
+Format: .csv file
+
+Size: ~15k rows
+
+Columns include: company, industry, location, date, total_laid_off, percentage_laid_off, stage, country, and funds_raised_millions
+
+## 🧹 Data Cleaning Tasks
+Created Staging Tables to preserve raw data.
+
+Removed Duplicates using ROW_NUMBER() window function.
+
+Standardized:
+
+Company names using TRIM()
+
+Industry labels (e.g., merged Crypto Blockchain into Crypto)
+
+Country names (e.g., United States of America → United States)
+
+Formatted Dates using STR_TO_DATE() and altered column type to DATE.
+
+Removed Null Values where both total_laid_off and percentage_laid_off were NULL.
+
+## 🔍 Exploratory Data Analysis
+Key Queries & Findings:
+Top Companies by Layoffs:
+
+```sql
+SELECT company, SUM(total_laid_off) 
+FROM layoffs_staging2 
+GROUP BY company 
+ORDER BY 2 DESC;
+```
+Layoffs by Industry:
+
+```sql
+SELECT industry, SUM(total_laid_off) 
+FROM layoffs_staging2 
+GROUP BY industry 
+ORDER BY 2 DESC;
+```
+Layoffs by Year:
+
+
+SELECT YEAR(date), SUM(total_laid_off) 
+FROM layoffs_staging2 
+GROUP BY YEAR(date) 
+ORDER BY 1 DESC;
+Max Layoffs in a Single Event:
+
+
+SELECT * 
+FROM layoffs_staging2 
+WHERE percentage_laid_off = 1 
+ORDER BY total_laid_off DESC;
+Additional Metric: Estimated Tax to Government using:
+
+
+ALTER TABLE layoffs_staging2 ADD COLUMN TAX_gov INT;
+UPDATE layoffs_staging2 SET TAX_gov = 0.18 * total_laid_off;
+
+📊 Visualizations
+The following charts and visual insights were created (using Excel / Power BI / Tableau):
+
+Year-wise total layoffs
+
+Industry-wise layoff distribution
+
+Country-wise total layoffs
+
+Top 10 companies with maximum layoffs
+
+Percentage layoffs vs. funds raised
+
+## ✅ Conclusion
+Tech Industry was the most affected, especially Crypto and Consumer sectors.
+
+United States had the highest number of layoffs.
+
+2022 witnessed the highest number of total layoffs across industries.
+
+Layoffs are not strictly proportional to funds raised, suggesting market unpredictability.
+
+Tax estimations suggest how mass layoffs could indirectly affect the economy.
+
+📌 Tools & Tech Stack
+📦 MySQL Workbench
+
+📊 Excel / Power BI / Tableau
+
+🗂 CSV File from Kaggle
+
+🖥️ GitHub for version control
