@@ -16,21 +16,93 @@ Size: ~15k rows
 Columns include: company, industry, location, date, total_laid_off, percentage_laid_off, stage, country, and funds_raised_millions
 
 ## 🧹 Data Cleaning Tasks
-Created Staging Tables to preserve raw data.
-
-Removed Duplicates using ROW_NUMBER() window function.
-
-Standardized:
-
-Company names using TRIM()
-
-Industry labels (e.g., merged Crypto Blockchain into Crypto)
-
-Country names (e.g., United States of America → United States)
-
-Formatted Dates using STR_TO_DATE() and altered column type to DATE.
-
-Removed Null Values where both total_laid_off and percentage_laid_off were NULL.
+1. Created a Staging Table
+To avoid modifying the raw data:
+```sql
+CREATE TABLE layoffs_staging LIKE layoffs;
+```
+INSERT INTO layoffs_staging 
+```sql
+SELECT * FROM layoffs;
+```
+2. Removed Duplicates
+Used ROW_NUMBER() to identify duplicate rows:
+```sql
+SELECT *, 
+  ROW_NUMBER() OVER (
+    PARTITION BY company, industry, total_laid_off, percentage_laid_off, `date`
+  ) AS row_num
+FROM layoffs_staging;
+```
+Created a clean table with no duplicates:
+```sql
+CREATE TABLE layoffs_staging2 AS
+SELECT *, 
+  ROW_NUMBER() OVER (
+    PARTITION BY company, industry, total_laid_off, percentage_laid_off, `date`, stage, country, funds_raised_millions
+  ) AS row_num
+FROM layoffs_staging;
+```
+```sql
+DELETE FROM layoffs_staging2 WHERE row_num > 1;
+```
+3. Standardized Data
+✅ Trimmed Extra Spaces from Company Names
+```sql
+UPDATE layoffs_staging2
+SET company = TRIM(company);
+```
+✅ Fixed Inconsistent Industry Names (e.g., Crypto Blockchain → Crypto)
+```sql
+UPDATE layoffs_staging2
+SET industry = 'Crypto'
+WHERE industry LIKE 'Crypto%';
+```
+✅ Standardized Country Names
+```sql
+UPDATE layoffs_staging2
+SET country = 'United States'
+WHERE country LIKE 'United States%';
+```
+4. Fixed Date Format
+Converted text dates to DATE format using STR_TO_DATE():
+```sql
+UPDATE layoffs_staging2
+SET `date` = STR_TO_DATE(`date`, '%m/%d/%Y');
+```
+Modified the column type:
+```sql
+ALTER TABLE layoffs_staging2
+MODIFY COLUMN `date` DATE;
+```
+5. Handled Null Values
+✅ Found and Deleted Rows Where Both Key Fields Were Null
+SELECT * 
+FROM layoffs_staging2 
+WHERE total_laid_off IS NULL AND percentage_laid_off IS NULL;
+```sql
+DELETE 
+FROM layoffs_staging2 
+WHERE total_laid_off IS NULL AND percentage_laid_off IS NULL;
+```
+✅ Imputed Industry Data Based on Matching Entries
+```sql
+UPDATE layoffs_staging2 t1
+JOIN layoffs_staging2 t2 
+  ON t1.company = t2.company
+SET t1.industry = t2.industry
+WHERE t1.industry IS NULL AND t2.industry IS NOT NULL;
+```
+6. Added Custom Column: Estimated Tax Contribution
+You estimated 18% of total layoffs as a hypothetical tax impact:
+```sql
+ALTER TABLE layoffs_staging2
+ADD COLUMN TAX_gov INT;
+```
+```sql
+UPDATE layoffs_staging2
+SET TAX_gov = 0.18 * total_laid_off;
+```
 
 ## 🔍 Exploratory Data Analysis
 Key Queries & Findings:
