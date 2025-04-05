@@ -15,7 +15,7 @@ Size: ~15k rows
 
 Columns include: company, industry, location, date, total_laid_off, percentage_laid_off, stage, country, and funds_raised_millions
 
-## 🧹 Data Cleaning Tasks
+##  Data Cleaning Tasks
 1. Created a Staging Table
 -> To avoid modifying the raw data:
 ```sql
@@ -171,8 +171,8 @@ Tax estimations suggest how mass layoffs could indirectly affect the economy.
 > Tools & Tech Stack
 > MySQL Workbench
 
-📊 Excel / Power BI / Tableau
+> Excel / Power BI / Tableau
 
-🗂 CSV File from Kaggle
+> CSV File from Kaggle
 
-🖥️ GitHub for version control
+> GitHub for version control
