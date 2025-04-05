@@ -1,4 +1,4 @@
-# 🛍️ Retail Sales Analysis Project (PostgreSQL)
+#  Retail Sales Analysis Project (PostgreSQL)
 
 ##  Introduction
 
@@ -8,7 +8,7 @@ The project aims to derive meaningful business insights from raw sales data thro
 
 ---
 
-## 🧹 Data Cleaning Steps
+##  Data Cleaning Steps
 
 -- Step 1: Check for nulls
 ```sql
